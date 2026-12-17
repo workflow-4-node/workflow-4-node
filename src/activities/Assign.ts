@@ -7,7 +7,7 @@ export class Assign extends Activity {
     to = '';
 
     run(callContext: CallContext, _args: unknown[]) {
-        if (this.to && this.value) {
+        if (this.to) {
             callContext.schedule(this.value, 'valueGot');
         } else {
             callContext.complete();

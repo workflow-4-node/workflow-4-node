@@ -10,10 +10,10 @@ export type PersistedState = {
     instanceId: string;
     createdOn: Date;
     workflowName: string;
-    workflowVersion: number;
+    workflowVersion: string;
     updatedOn: Date;
-    state: string;
-    promotedProperties?: Record<string, unknown>;
+    state: unknown;
+    promotedProperties?: Record<string, unknown> | null;
     activeDelays?: ActiveDelay[];
 };
 
@@ -33,5 +33,5 @@ export interface WorkflowPersistence {
     removeState(workflowName: string, instanceId: string, succeeded: boolean, error?: string): Promise<void>;
     loadPromotedProperties(workflowName: string, instanceId: string): Promise<Record<string, unknown> | null>;
     getNextWakeupables(count: number): Promise<WakeupableItem[]>;
-    getRunningInstanceHeadersForOtherVersion(workflowName: string, version: number): Promise<InstanceHeader[]>;
+    getRunningInstanceHeadersForOtherVersion(workflowName: string, version: string): Promise<InstanceHeader[]>;
 }

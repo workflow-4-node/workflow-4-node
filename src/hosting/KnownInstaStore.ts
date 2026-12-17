@@ -1,5 +1,6 @@
 import { specStrings } from '../common/specStrings.js';
 import { ActivityState } from '../common/enums.js';
+import type { ActivityStateTracker } from '../activities/runtime/ActivityStateTracker.js';
 
 export type ActiveDelay = {
     methodName: string;
@@ -15,19 +16,20 @@ export type WakeupableItem = {
 
 export type InstanceHeader = {
     workflowName: string;
-    workflowVersion: number | undefined;
+    workflowVersion: string | undefined;
     instanceId: string;
+    updatedOn?: Date;
 };
 
 export interface WorkflowInstance {
     id: string;
     workflowName: string;
-    workflowVersion?: number;
-    version?: number;
-    execState: ActivityState;
-    updatedOn?: Date;
+    workflowVersion?: string;
+    version?: string;
+    execState: ActivityState | null;
+    updatedOn?: Date | null;
     activeDelays?: ActiveDelay[];
-    addTracker(tracker: unknown): void;
+    addTracker(tracker: ActivityStateTracker): void;
 }
 
 export class KnownInstaStore {
@@ -91,21 +93,26 @@ export class KnownInstaStore {
         return result.slice(0, count);
     }
 
-    getRunningInstanceHeadersForOtherVersion(workflowName: string, version: number): InstanceHeader[] {
+    getRunningInstanceHeadersForOtherVersion(workflowName: string, version: string): InstanceHeader[] {
         const result: InstanceHeader[] = [];
         for (const insta of this.instances.values()) {
-            if (insta.workflowName === workflowName && insta.version !== version) {
-                result.push({
+            const instaVersion = insta.workflowVersion ?? insta.version;
+            if (insta.workflowName === workflowName && instaVersion !== version) {
+                const header: InstanceHeader = {
                     workflowName: insta.workflowName,
                     workflowVersion: insta.workflowVersion,
                     instanceId: insta.id,
-                });
+                };
+                if (insta.updatedOn) {
+                    header.updatedOn = insta.updatedOn;
+                }
+                result.push(header);
             }
         }
         return result;
     }
 
-    addTracker(tracker: unknown): void {
+    addTracker(tracker: ActivityStateTracker): void {
         for (const insta of this.instances.values()) {
             insta.addTracker(tracker);
         }

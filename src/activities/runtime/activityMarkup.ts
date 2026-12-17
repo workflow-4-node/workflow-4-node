@@ -148,6 +148,34 @@ class ActivityMarkup {
                     // Already handled at the parse level — skip
                 } else if (fieldName === '@to') {
                     to = fieldValue as string;
+                } else if (fieldName[0] === '!') {
+                    const anyActivity = activity as any;
+                    if (!anyActivity.promotedProperties || typeof anyActivity.declarePromotedProperty !== 'function') {
+                        throw new ActivityMarkupError(
+                            "Activity '" +
+                                activityRef.name +
+                                ' cannot have promoted properties.' +
+                                this.errorHint(pars as Record<string, any>),
+                        );
+                    }
+                    anyActivity.declarePromotedProperty(
+                        fieldName.slice(1),
+                        this.createValue(types, fieldValue, true, activity, undefined, noTemplate),
+                    );
+                } else if (fieldName[0] === '`') {
+                    const anyActivity = activity as any;
+                    if (!anyActivity.reservedProperties || typeof anyActivity.declareReservedProperty !== 'function') {
+                        throw new ActivityMarkupError(
+                            "Activity '" +
+                                activityRef.name +
+                                ' cannot have reserved properties.' +
+                                this.errorHint(pars as Record<string, any>),
+                        );
+                    }
+                    anyActivity.declareReservedProperty(
+                        fieldName.slice(1),
+                        this.createValue(types, fieldValue, true, activity, undefined, noTemplate),
+                    );
                 } else {
                     (activity as any)[fieldName] = this.createValue(types, fieldValue, false, activity, fieldName, noTemplate);
                 }

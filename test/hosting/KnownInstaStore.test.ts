@@ -201,23 +201,23 @@ describe('KnownInstaStore', () => {
 
     it('should return empty when no instances exist for the workflow', () => {
         const store = createStore();
-        const result = store.getRunningInstanceHeadersForOtherVersion('wf1', 1);
+        const result = store.getRunningInstanceHeadersForOtherVersion('wf1', '1');
         expect(result).toEqual([]);
     });
 
     it('should return empty when all instances have the same version', () => {
         const store = createStore();
-        store.add('wf1', createInstance({ id: 'inst1', workflowName: 'wf1', version: 1 }));
-        store.add('wf1', createInstance({ id: 'inst2', workflowName: 'wf1', version: 1 }));
-        const result = store.getRunningInstanceHeadersForOtherVersion('wf1', 1);
+        store.add('wf1', createInstance({ id: 'inst1', workflowName: 'wf1', version: '1' }));
+        store.add('wf1', createInstance({ id: 'inst2', workflowName: 'wf1', version: '1' }));
+        const result = store.getRunningInstanceHeadersForOtherVersion('wf1', '1');
         expect(result).toEqual([]);
     });
 
     it('should return instances with different versions', () => {
         const store = createStore();
-        store.add('wf1', createInstance({ id: 'inst1', workflowName: 'wf1', version: 1 }));
-        store.add('wf1', createInstance({ id: 'inst2', workflowName: 'wf1', version: 2 }));
-        const result = store.getRunningInstanceHeadersForOtherVersion('wf1', 1);
+        store.add('wf1', createInstance({ id: 'inst1', workflowName: 'wf1', version: '1' }));
+        store.add('wf1', createInstance({ id: 'inst2', workflowName: 'wf1', version: '2' }));
+        const result = store.getRunningInstanceHeadersForOtherVersion('wf1', '1');
         expect(result).toHaveLength(1);
         expect(result[0]).toEqual({
             workflowName: 'wf1',
@@ -228,18 +228,18 @@ describe('KnownInstaStore', () => {
 
     it('should ignore instances from other workflows', () => {
         const store = createStore();
-        store.add('wf1', createInstance({ id: 'inst1', workflowName: 'wf1', version: 1 }));
-        store.add('wf2', createInstance({ id: 'inst2', workflowName: 'wf2', version: 2 }));
-        const result = store.getRunningInstanceHeadersForOtherVersion('wf1', 1);
+        store.add('wf1', createInstance({ id: 'inst1', workflowName: 'wf1', version: '1' }));
+        store.add('wf2', createInstance({ id: 'inst2', workflowName: 'wf2', version: '2' }));
+        const result = store.getRunningInstanceHeadersForOtherVersion('wf1', '1');
         expect(result).toHaveLength(0);
     });
 
     it('should return multiple headers for different version instances', () => {
         const store = createStore();
-        store.add('wf1', createInstance({ id: 'inst1', workflowName: 'wf1', version: 1 }));
-        store.add('wf1', createInstance({ id: 'inst2', workflowName: 'wf1', version: 2 }));
-        store.add('wf1', createInstance({ id: 'inst3', workflowName: 'wf1', version: 3 }));
-        const result = store.getRunningInstanceHeadersForOtherVersion('wf1', 1);
+        store.add('wf1', createInstance({ id: 'inst1', workflowName: 'wf1', version: '1' }));
+        store.add('wf1', createInstance({ id: 'inst2', workflowName: 'wf1', version: '2' }));
+        store.add('wf1', createInstance({ id: 'inst3', workflowName: 'wf1', version: '3' }));
+        const result = store.getRunningInstanceHeadersForOtherVersion('wf1', '1');
         expect(result).toHaveLength(2);
         const ids = result.map((h: InstanceHeader) => h.instanceId).sort();
         expect(ids).toEqual(['inst2', 'inst3']);
@@ -266,7 +266,7 @@ describe('KnownInstaStore', () => {
         store.add('wf1', insta1);
         store.add('wf1', insta2);
 
-        const tracker = { name: 'test-tracker' };
+        const tracker = { activityStateChanged: () => {} };
         store.addTracker(tracker);
 
         expect(tracker1Calls).toEqual(['tracker-added']);

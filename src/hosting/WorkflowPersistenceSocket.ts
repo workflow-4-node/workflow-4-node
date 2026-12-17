@@ -65,7 +65,7 @@ export class WorkflowPersistenceSocket implements WorkflowPersistence {
         return this.impl.getNextWakeupables(count);
     }
 
-    async getRunningInstanceHeadersForOtherVersion(workflowName: string, version: number): Promise<InstanceHeader[]> {
+    async getRunningInstanceHeadersForOtherVersion(workflowName: string, version: string): Promise<InstanceHeader[]> {
         return this.impl.getRunningInstanceHeadersForOtherVersion(workflowName, version);
     }
 }

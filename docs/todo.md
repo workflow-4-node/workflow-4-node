@@ -2,11 +2,11 @@
 
 ## Hosting runtime
 
-- [ ] Port `workflowHost.js` → `src/hosting/WorkflowHost.ts`
-- [ ] Port `workflowInstance.js` → `src/hosting/WorkflowInstance.ts`
-- [ ] Port `wakeUp.js` → `src/hosting/WakeUp.ts`
-- [ ] Port `memoryPersistence.js` → in-memory `WorkflowPersistence` implementation for tests/standalone use
-- [ ] Export `hosting` from `src/index.ts` (old root exposed `hosting`)
+- [x] Port `workflowHost.js` → `src/hosting/WorkflowHost.ts`
+- [x] Port `workflowInstance.js` → `src/hosting/WorkflowInstance.ts`
+- [x] Port `wakeUp.js` → `src/hosting/WakeUp.ts`
+- [x] Port `memoryPersistence.js` → in-memory `WorkflowPersistence` implementation for tests/standalone use
+- [x] Export `hosting` from `src/index.ts` (old root exposed `hosting`)
 
 ## Promoted properties & markup
 
@@ -18,11 +18,11 @@
 
 ## Hosting tests (old `coreHostingTests` / `serializing`)
 
-- [ ] `doBasicHostTest`: workflow registration, `invokeMethod`, `canCreateInstance`, `instanceIdPath`, promoted properties, `@method` call
-- [ ] `doCalculatorTest`
-- [ ] `doDelayTest`: active delays and wake-up
-- [ ] `doStopOutdatedVersionsTest`
-- [ ] Run each scenario across host option matrix: no persistence, memory persistence, lazy persistence on/off, serializer on/off, `alwaysLoadState` on/off
+- [x] `doBasicHostTest`: workflow registration, `invokeMethod`, `canCreateInstance`, `instanceIdPath`, promoted properties, `@method` call
+- [x] `doCalculatorTest`
+- [x] `doDelayTest`: active delays and wake-up
+- [x] `doStopOutdatedVersionsTest`
+- [x] Run each scenario across host option matrix: no persistence, memory persistence, lazy persistence on/off, serializer on/off, `alwaysLoadState` on/off
 - [ ] Serializing round-trip tests with and without serializer (Date, code, Map, Set, RegExp)
 
 ## Remaining activity/unit test coverage
