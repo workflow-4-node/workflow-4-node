@@ -25,6 +25,7 @@ export const constants = {
         map: make('mMap'),
         rex: make('mRex'),
         object: make('mObject'),
+        code: make('mCode'),
     },
 } as const;
 

@@ -91,6 +91,74 @@ describe('scopeSerializer', () => {
 
             expect(result.promotedProperties).toEqual({ color: 'red' });
         });
+
+        it('should return null promotedProperties when promotions are disabled', () => {
+            const act = mockActivity({ instanceId: 'n1' }) as any;
+            act.promotedProperties = new ExtensibleSet(new Set(['color']));
+            const node = new ScopeNode('n1', { color: 'red' }, undefined, act);
+
+            const result = scopeSerializer.serialize(mockExecContext(), () => act, false, [node]);
+
+            expect(result.promotedProperties).toBeNull();
+        });
+
+        it('should collect only declared promoted properties', () => {
+            const act = mockActivity({ instanceId: 'n1' }) as any;
+            act.promotedProperties = new ExtensibleSet(new Set(['a', 'b']));
+            const node = new ScopeNode('n1', { a: 1, b: 2, c: 3 }, undefined, act);
+
+            const result = scopeSerializer.serialize(mockExecContext(), () => act, true, [node]);
+
+            expect(result.promotedProperties).toEqual({ a: 1, b: 2 });
+        });
+
+        it('should pick promoted property value from the node with the highest instance id', () => {
+            const act1 = mockActivity({ instanceId: '1' }) as any;
+            act1.promotedProperties = new ExtensibleSet(new Set(['i']));
+            const act2 = mockActivity({ instanceId: '2' }) as any;
+            act2.promotedProperties = new ExtensibleSet(new Set(['i']));
+            const node1 = new ScopeNode('1', { i: 1 }, undefined, act1);
+            const node2 = new ScopeNode('2', { i: 2 }, undefined, act2);
+            const activities: Record<string, Activity> = { '1': act1, '2': act2 };
+
+            const result = scopeSerializer.serialize(mockExecContext(), (id) => activities[id], true, [node2, node1]);
+
+            expect(result.promotedProperties).toEqual({ i: 2 });
+        });
+
+        it('should skip undefined promoted property values', () => {
+            const act1 = mockActivity({ instanceId: '1' }) as any;
+            act1.promotedProperties = new ExtensibleSet(new Set(['i']));
+            const act2 = mockActivity({ instanceId: '2' }) as any;
+            act2.promotedProperties = new ExtensibleSet(new Set(['i']));
+            const node1 = new ScopeNode('1', { i: 1 }, undefined, act1);
+            const node2 = new ScopeNode('2', { i: undefined }, undefined, act2);
+            const activities: Record<string, Activity> = { '1': act1, '2': act2 };
+
+            const result = scopeSerializer.serialize(mockExecContext(), (id) => activities[id], true, [node1, node2]);
+
+            expect(result.promotedProperties).toEqual({ i: 1 });
+        });
+
+        it('should skip promoted property values that are activities', () => {
+            const act = mockActivity({ instanceId: 'n1' }) as any;
+            act.promotedProperties = new ExtensibleSet(new Set(['ref']));
+            const childActivity = mockActivity({ instanceId: 'n2' });
+            const node = new ScopeNode('n1', { ref: childActivity }, undefined, act);
+
+            const result = scopeSerializer.serialize(mockExecContext(), () => act, true, [node]);
+
+            expect(result.promotedProperties).toEqual({});
+        });
+
+        it('should ignore activities without promotedProperties', () => {
+            const act = mockActivity({ instanceId: 'n1' });
+            const node = new ScopeNode('n1', { a: 1 }, undefined, act);
+
+            const result = scopeSerializer.serialize(mockExecContext(), () => act, true, [node]);
+
+            expect(result.promotedProperties).toEqual({});
+        });
     });
 
     describe('deserializeNodes', () => {

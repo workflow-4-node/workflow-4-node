@@ -72,16 +72,16 @@ export const scopeSerializer = {
                         const result: ScopePartResult = { name: null, value: null };
                         if (handler.serialize(serializer, activity, execContext, getActivityById, prop.name, prop.value, result)) {
                             if (result.name) {
-                                item.parts.push({ name: prop.name, value: result.value });
+                                item.parts.push({ name: prop.name, value: encodeValue(result.value) });
                             } else {
-                                item.parts.push(result.value);
+                                item.parts.push(encodeValue(result.value));
                             }
                             done = true;
                             break;
                         }
                     }
                     if (!done) {
-                        item.parts.push({ name: prop.name, value: prop.value });
+                        item.parts.push({ name: prop.name, value: encodeValue(prop.value) });
                     }
                 }
             }
@@ -128,14 +128,14 @@ export const scopeSerializer = {
                     const result: ScopePartResult = { name: null, value: null };
                     if (handler.deserialize(serializer, activity, getActivityById, part, result)) {
                         const sp = part as { name: string; value: any };
-                        scopePart[result.name || sp.name] = result.value;
+                        scopePart[result.name || sp.name] = decodeValue(result.value);
                         done = true;
                         break;
                     }
                 }
                 if (!done) {
                     const sp = part as { name: string; value: any };
-                    scopePart[sp.name] = sp.value;
+                    scopePart[sp.name] = decodeValue(sp.value);
                 }
             }
 
@@ -151,6 +151,46 @@ function isActivity(value: unknown): value is Activity {
 
 function getSerializer(serializer?: Serializer): Serializer {
     return serializer ?? new DefaultSerializer();
+}
+
+function isPlainObject(value: object): value is Record<string, unknown> {
+    const proto = Object.getPrototypeOf(value);
+    return proto === Object.prototype || proto === null;
+}
+
+function encodeValue(value: unknown): unknown {
+    if (typeof value === 'function') {
+        return { $type: constants.types.code, code: Function.prototype.toString.call(value) };
+    }
+    if (Array.isArray(value)) {
+        return value.map((item) => encodeValue(item));
+    }
+    if (typeof value === 'object' && value !== null && isPlainObject(value)) {
+        const result: Record<string, unknown> = {};
+        for (const key of Object.keys(value)) {
+            result[key] = encodeValue(value[key]);
+        }
+        return result;
+    }
+    return value;
+}
+
+function decodeValue(value: unknown): unknown {
+    if (Array.isArray(value)) {
+        return value.map((item) => decodeValue(item));
+    }
+    if (typeof value === 'object' && value !== null && isPlainObject(value)) {
+        if (value.$type === constants.types.code && typeof value.code === 'string') {
+            // eslint-disable-next-line @typescript-eslint/no-implied-eval
+            return new Function('return (' + value.code + ');')();
+        }
+        const result: Record<string, unknown> = {};
+        for (const key of Object.keys(value)) {
+            result[key] = decodeValue(value[key]);
+        }
+        return result;
+    }
+    return value;
 }
 
 const arrayHandler: SerializeHandler = {
@@ -174,7 +214,8 @@ const arrayHandler: SerializeHandler = {
             if (isActivity(pv)) {
                 stuff.push(specStrings.hosting.createActivityInstancePart(pv.instanceId));
             } else {
-                stuff.push(serializer ? pv : ser.toJSON(pv));
+                const encoded = encodeValue(pv);
+                stuff.push(serializer ? encoded : ser.toJSON(encoded));
             }
         }
         result.name = propName;
