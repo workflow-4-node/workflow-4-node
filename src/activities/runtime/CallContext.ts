@@ -1,6 +1,7 @@
 import type { Activity } from '../Activity.js';
 import type { ActivityExecutionContext } from './ActivityExecutionContext.js';
-import type { ActivityExecutionState, ActivityStateValue } from './ActivityExecutionState.js';
+import type { ActivityState } from '../../common/enums.js';
+import type { ActivityExecutionState } from './ActivityExecutionState.js';
 import type { ScopeTree } from './ScopeTree.js';
 import { ActivityRuntimeError } from '../../errors/ActivityRuntimeError.js';
 
@@ -108,7 +109,7 @@ export class CallContext {
         this._activity!.fail(this, e);
     }
 
-    end(reason: ActivityStateValue, result?: unknown): void {
+    end(reason: ActivityState, result?: unknown): void {
         this._activity!.end(this, reason, result);
     }
 
@@ -124,7 +125,7 @@ export class CallContext {
         this._executionContext.createBookmark(id, name, callback);
     }
 
-    resumeBookmark(name: string, reason: ActivityStateValue, result: unknown): void {
+    resumeBookmark(name: string, reason: ActivityState, result: unknown): void {
         this._executionContext.resumeBookmarkInternal(this, name, reason, result);
     }
 

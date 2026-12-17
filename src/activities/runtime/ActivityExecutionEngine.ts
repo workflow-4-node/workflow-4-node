@@ -17,16 +17,25 @@ import { promiseHelpers } from '../../common/promiseHelpers.js';
 
 const idleSentinel = Symbol('idle');
 
+export type EngineInstance = {
+    id: string;
+    workflowName?: string | null;
+    workflowVersion?: number | string | null;
+};
+
 export class ActivityExecutionEngine extends EventEmitter {
-    constructor(activity: Activity);
-    constructor(markup: string | Record<string, unknown>);
-    constructor(private readonly activityOrMarkup: Activity | string | Record<string, unknown>) {
+    constructor(activity: Activity, instance?: EngineInstance | null);
+    constructor(markup: string | Record<string, unknown>, instance?: EngineInstance | null);
+    constructor(
+        private readonly activityOrMarkup: Activity | string | Record<string, unknown>,
+        instance: EngineInstance | null = null,
+    ) {
         super();
         this.context = new ActivityExecutionContext(this);
         this._trackers = [];
         this.hookContext();
         this.updatedOn = null;
-        this.instance = null;
+        this.instance = instance;
     }
 
     //#region Private fields
@@ -36,7 +45,7 @@ export class ActivityExecutionEngine extends EventEmitter {
     private _initialized = false;
     private _rootActivity?: Activity;
     readonly context: ActivityExecutionContext;
-    readonly instance: null;
+    readonly instance: EngineInstance | null;
     updatedOn: Date | null;
 
     get execState(): ActivityState | null {

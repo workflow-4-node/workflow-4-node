@@ -39,3 +39,7 @@ export * from './Workflow.js';
 export * from './BeginMethod.js';
 export * from './EndMethod.js';
 export * from './Method.js';
+export * from './Delay.js';
+export * from './DelayTo.js';
+export * from './Repeat.js';
+export * from './InstanceData.js';

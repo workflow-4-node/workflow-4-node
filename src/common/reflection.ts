@@ -1,20 +1,20 @@
 export const reflection = {
     /**
-     * Deep-clones a value, handling plain objects, arrays, primitives, and functions
-     * (functions are shared by reference). Unlike `structuredClone`, this does not throw
-     * on functions, Date, Map, Set, etc.
+     * Deep-clones plain objects and arrays. Primitives and functions are returned as-is,
+     * and non-plain objects (Date, Map, Set, class instances, etc.) are shared by reference.
      */
     deepClone(value: unknown): unknown {
         if (value === null || value === undefined) {
-            return value;
-        }
-        if (typeof value === 'function') {
             return value;
         }
         if (Array.isArray(value)) {
             return value.map((v) => this.deepClone(v));
         }
         if (typeof value === 'object') {
+            const proto = Object.getPrototypeOf(value);
+            if (proto !== Object.prototype && proto !== null) {
+                return value;
+            }
             const obj: Record<string, unknown> = {};
             const source = value as Record<string, unknown>;
             for (const key of Object.keys(source)) {

@@ -1,6 +1,19 @@
 import { jest } from '@jest/globals';
 import { reflection } from '../../src/common/reflection.js';
 
+describe('reflection.deepClone', () => {
+    it('should preserve non-plain objects like Date', () => {
+        const date = new Date(2024, 0, 15);
+        const source = { date, nested: [{ value: 1 }] };
+        const clone = reflection.deepClone(source) as typeof source;
+
+        expect(clone).not.toBe(source);
+        expect(clone.nested).not.toBe(source.nested);
+        expect(clone.nested[0]).not.toBe(source.nested[0]);
+        expect(clone.date).toBe(date);
+    });
+});
+
 describe('reflection.visitObject', () => {
     // ----- Edge cases: non-object inputs -----
 
