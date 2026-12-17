@@ -104,6 +104,40 @@ describe('scope', () => {
             proxy.color = 'red';
             expect(proxy.color).toBe('red');
         });
+
+        it('should reflect changes between proxies immediately', () => {
+            const tree = new ScopeTree({}, getActivityById);
+            tree.next(constants.ids.initialScope, 'parent', { shared: 'initial' });
+            tree.next('parent', 'child', { own: 'child' });
+
+            const parentProxy = tree.find('parent');
+            const childProxy = tree.find('child');
+
+            expect(childProxy.shared).toBe('initial');
+            parentProxy.shared = 'changed';
+            expect(childProxy.shared).toBe('changed');
+
+            childProxy.shared = 'updated';
+            expect(parentProxy.shared).toBe('updated');
+
+            childProxy.own = 'updated';
+            expect(nodeById(tree, 'child').getPropertyValue('own')).toBe('updated');
+            expect(parentProxy.own).toBeUndefined();
+        });
+
+        it('should reflect properties added directly to the scope node', () => {
+            const tree = new ScopeTree({}, getActivityById);
+            tree.next(constants.ids.initialScope, 'n1', {});
+
+            const proxy = tree.find('n1');
+            nodeById(tree, 'n1').createPropertyWithValue('added', 'value');
+
+            expect(proxy.added).toBe('value');
+            expect(Object.keys(proxy)).toContain('added');
+
+            nodeById(tree, 'n1').setPropertyValue('added', 'changed', true);
+            expect(proxy.added).toBe('changed');
+        });
     });
 
     describe('proxy hasKey', () => {

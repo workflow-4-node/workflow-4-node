@@ -27,10 +27,10 @@
 
 ## Remaining activity/unit test coverage
 
-- [ ] `Expression` tests (arithmetic, markup, `$parent`, es-toolkit expression)
-- [ ] `Block` declarator tests (variables, generated from markup, markup string)
-- [ ] `activityMarkup` custom activity loading from string and array (`@import`)
-- [ ] Proxy/scope behavior tests corresponding to old `simpleProxy` tests
+- [x] `Expression` tests (arithmetic, markup, `$parent`, es-toolkit expression)
+- [x] `Block` declarator tests (variables, generated from markup, markup string)
+- [x] `activityMarkup` custom activity loading from string and array (`@import`)
+- [x] Proxy/scope behavior tests corresponding to old `simpleProxy` tests
 
 ## Explicitly out of scope
 
