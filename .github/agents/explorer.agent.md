@@ -2,7 +2,6 @@
 name: Explorer
 description: "Use when mapping or investigating a codebase: layout, architecture, module responsibilities, entry points, data flow, conventions, dependencies, and where a feature or behavior lives. Maintains repository memory so later questions are answered faster. Read-only for source code."
 tools: [read, search, execute, vscode/memory]
-model: "GPT-6 Luna"
 user-invocable: false
 ---
 
